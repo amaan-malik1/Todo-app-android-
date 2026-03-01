@@ -1,17 +1,3 @@
-/**
- * Task Model (Mongoose Schema) — TypeScript
- * -------------------------------------------
- * Defines the structure of a Task document in MongoDB.
- *
- * CONCEPT: References & Population
- * The 'user' field stores an ObjectId referencing the User collection.
- * When querying, .populate('user') replaces the ID with the full user object.
- *
- * CONCEPT: Compound Indexes
- * Indexes on { user, isCompleted } and { user, deadline } speed up
- * filtered queries since we always filter by user ID.
- */
-
 import mongoose, { Schema } from 'mongoose';
 import { ITask } from '../types';
 

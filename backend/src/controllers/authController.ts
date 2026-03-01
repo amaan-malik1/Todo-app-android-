@@ -1,20 +1,9 @@
-/**
- * Auth Controller — TypeScript
- * -----------------------------
- * Handles user registration, login, and profile retrieval.
- *
- * ENDPOINTS:
- *   POST /api/auth/register — Create a new user account
- *   POST /api/auth/login    — Authenticate and get JWT token
- *   GET  /api/auth/me       — Get current logged-in user info
- */
-
 import { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import User from '../models/User';
 
 /**
- * Helper: Generate a JWT token for a user
+ * Generate a JWT token for a user
  */
 const generateToken = (userId: string): string => {
     return jwt.sign(
@@ -24,11 +13,6 @@ const generateToken = (userId: string): string => {
     );
 };
 
-/**
- * @desc    Register a new user
- * @route   POST /api/auth/register
- * @access  Public
- */
 export const register = async (req: Request, res: Response): Promise<void> => {
     try {
         const { name, email, password } = req.body;
@@ -59,21 +43,23 @@ export const register = async (req: Request, res: Response): Promise<void> => {
             password,
         });
 
-        // Generate JWT
-        const token = generateToken(user._id as string);
+        // Generate JWT — use .toString() to convert Mongoose ObjectId to plain string
+        const token = generateToken(user._id.toString());
 
         res.status(201).json({
             success: true,
             message: 'Account created successfully',
             user: {
-                id: user._id,
+                id: user._id.toString(),
                 name: user.name,
                 email: user.email,
             },
             token,
         });
     } catch (error: any) {
-        console.error('Register error:', error);
+        console.error('Register error name:', error?.name);
+        console.error('Register error message:', error?.message);
+        console.error('Register error stack:', error?.stack);
 
         // Handle Mongoose validation errors
         if (error.name === 'ValidationError') {
@@ -95,16 +81,12 @@ export const register = async (req: Request, res: Response): Promise<void> => {
 
         res.status(500).json({
             success: false,
-            message: 'Server error during registration',
+            message: error?.message || 'Server error during registration',
         });
     }
 };
 
-/**
- * @desc    Login user & get JWT token
- * @route   POST /api/auth/login
- * @access  Public
- */
+// LOGIN controller
 export const login = async (req: Request, res: Response): Promise<void> => {
     try {
         const { email, password } = req.body;
@@ -141,13 +123,13 @@ export const login = async (req: Request, res: Response): Promise<void> => {
             return;
         }
 
-        const token = generateToken(user._id as string);
+        const token = generateToken(user._id.toString());
 
         res.status(200).json({
             success: true,
             message: 'Login successful',
             user: {
-                id: user._id,
+                id: user._id.toString(),
                 name: user.name,
                 email: user.email,
             },
@@ -162,11 +144,7 @@ export const login = async (req: Request, res: Response): Promise<void> => {
     }
 };
 
-/**
- * @desc    Get current logged-in user
- * @route   GET /api/auth/me
- * @access  Private (requires JWT)
- */
+//GET ME controller
 export const getMe = async (req: Request, res: Response): Promise<void> => {
     try {
         res.status(200).json({

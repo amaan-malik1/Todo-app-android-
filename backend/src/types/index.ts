@@ -1,13 +1,3 @@
-/**
- * Custom Type Definitions
- * -----------------------
- * Extends Express's Request interface to include our custom user property.
- *
- * CONCEPT: Declaration Merging
- * TypeScript lets you "extend" existing types. Here we tell TypeScript:
- * "Hey, every Express Request can also have a `user` property."
- * Without this, TypeScript would complain when we do req.user in controllers.
- */
 
 import { Document } from 'mongoose';
 

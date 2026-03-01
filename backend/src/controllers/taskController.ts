@@ -1,17 +1,3 @@
-/**
- * Task Controller — TypeScript
- * -----------------------------
- * Handles all CRUD operations for tasks.
- * Every operation is scoped to the logged-in user via req.user._id.
- *
- * ENDPOINTS:
- *   GET    /api/tasks           — Get all tasks (with filter/search/sort)
- *   POST   /api/tasks           — Create a new task
- *   PUT    /api/tasks/:id       — Update a task
- *   DELETE /api/tasks/:id       — Delete a task
- *   PATCH  /api/tasks/:id/toggle — Toggle completion status
- */
-
 import { Request, Response } from 'express';
 import Task from '../models/Task';
 
@@ -24,13 +10,7 @@ interface TaskFilter {
     $or?: Array<{ [key: string]: { $regex: string; $options: string } }>;
 }
 
-/**
- * @desc    Get all tasks for the current user
- * @route   GET /api/tasks
- * @access  Private
- *
- * Query params: ?category=Work&priority=high&isCompleted=true&search=keyword&sort=deadline
- */
+//GET controller
 export const getTasks = async (req: Request, res: Response): Promise<void> => {
     try {
         const filter: TaskFilter = { user: req.user!._id as string };
@@ -83,11 +63,7 @@ export const getTasks = async (req: Request, res: Response): Promise<void> => {
     }
 };
 
-/**
- * @desc    Create a new task
- * @route   POST /api/tasks
- * @access  Private
- */
+//CREATE controller
 export const createTask = async (
     req: Request,
     res: Response,
@@ -143,11 +119,7 @@ export const createTask = async (
     }
 };
 
-/**
- * @desc    Update a task
- * @route   PUT /api/tasks/:id
- * @access  Private
- */
+//UPDATE controller
 export const updateTask = async (
     req: Request,
     res: Response,
@@ -188,11 +160,7 @@ export const updateTask = async (
     }
 };
 
-/**
- * @desc    Delete a task
- * @route   DELETE /api/tasks/:id
- * @access  Private
- */
+//DELETE controller
 export const deleteTask = async (
     req: Request,
     res: Response,
@@ -228,11 +196,7 @@ export const deleteTask = async (
     }
 };
 
-/**
- * @desc    Toggle task completion status
- * @route   PATCH /api/tasks/:id/toggle
- * @access  Private
- */
+//TOGGLE controller
 export const toggleTaskComplete = async (
     req: Request,
     res: Response,

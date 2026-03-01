@@ -1,21 +1,3 @@
-/**
- * User Model (Mongoose Schema) — TypeScript
- * -------------------------------------------
- * Defines the structure of a User document in MongoDB.
- *
- * Fields:
- *   - name: User's full name (required)
- *   - email: User's email (required, unique, lowercase)
- *   - password: Hashed password (required, min 6 chars)
- *
- * SECURITY: Passwords are NEVER stored as plain text.
- * We use bcryptjs to hash them with a salt of 10 rounds.
- *
- * CONCEPT: Pre-save Middleware
- * Mongoose middleware runs code before/after certain operations.
- * We hash the password before every save() call.
- */
-
 import mongoose, { Schema } from 'mongoose';
 import bcrypt from 'bcryptjs';
 import { IUser } from '../types';
@@ -53,21 +35,18 @@ const userSchema = new Schema<IUser>(
 );
 
 /**
- * Pre-save Middleware — hashes password before saving
- * Only runs when password field is modified (not on every save)
+  Pre-save Middleware — hashes password before saving
  */
-userSchema.pre('save', async function (next) {
+userSchema.pre('save', async function () {
     if (!this.isModified('password')) {
-        return next();
+        return;
     }
     const salt = await bcrypt.genSalt(10);
     this.password = await bcrypt.hash(this.password, salt);
-    next();
 });
 
 /**
- * Instance Method — compares plain text password with stored hash
- * Used during login to verify the user's password
+  Instance Method — compares plain text password with stored hash
  */
 userSchema.methods.comparePassword = async function (
     candidatePassword: string,
